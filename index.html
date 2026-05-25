@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Education Certificate Verification System</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 1000px;
+      margin: 24px auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    h2, h3 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px;
+      margin-top: 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 16px;
+      margin-right: 8px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .green {
+      background: #16a34a;
+    }
+
+    .green:hover {
+      background: #15803d;
+    }
+
+    .red {
+      background: #dc2626;
+    }
+
+    .red:hover {
+      background: #b91c1c;
+    }
+
+    .gray {
+      background: #4b5563;
+    }
+
+    .gray:hover {
+      background: #374151;
+    }
+
+    .role-box {
+      background: #eff6ff;
+      border-left: 5px solid #2563eb;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .warning {
+      background: #fff7ed;
+      border-left: 5px solid #f97316;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      color: #7c2d12;
+    }
+
+    .sub-card {
+      border: 1px solid #e5e7eb;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 16px;
+      background: #fafafa;
+    }
+
+    .small {
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    #result {
+      background: #111827;
+      color: #e5e7eb;
+      padding: 16px;
+      border-radius: 10px;
+      min-height: 130px;
+      white-space: pre-wrap;
+      font-family: Consolas, monospace;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Education Certificate Verification System</h1>
+    <p>University issuing, student permission control, and employer verification</p>
+  </header>
+
+  <div class="container">
+
+    <div id="loginPage" class="page card">
+      <h2>Login / Role Detection</h2>
+
+      <p class="small">
+        This page does not register users. Account 0, Account 1, and Account 2 are set in the JavaScript code.
+      </p>
+
+      <label>Credential Contract Address</label>
+      <input id="contractAddress" placeholder="Paste deployed credentialContract address here">
+
+      <button onclick="connectWallet()">Connect Wallet</button>
+
+      <p class="small">
+        Connected Account:
+        <span id="connectedAccount">Not connected</span>
+      </p>
+
+      <p class="small">
+        Detected Role:
+        <span id="detectedRole">Not detected</span>
+      </p>
+    </div>
+
+    <div id="unknownPage" class="page card">
+      <div class="warning">
+        <h2>Unknown Account</h2>
+        <p>This wallet address is not one of the three preset demo accounts. Please switch MetaMask to Account 0, Account 1, or Account 2.</p>
+      </div>
+
+      <button class="gray" onclick="backToLogin()">Back to Login</button>
+    </div>
+
+    <div id="universityPage" class="page card">
+      <div class="role-box">
+        <h2>University Dashboard</h2>
+        <p>The university can issue, update, and revoke certificates.</p>
+      </div>
+
+      <div class="sub-card">
+        <h3>Issue a New Certificate</h3>
+
+        <label>Student Address</label>
+        <input id="studentAddress" placeholder="Paste Account 1 student address">
+
+        <label>Certificate Name</label>
+        <input id="certificateName" placeholder="Example: Bachelor of Information Technology">
+
+        <button class="green" onclick="issueCertificate()">Issue Certificate</button>
+      </div>
+
+      <div class="sub-card">
+        <h3>Update or Revoke a Certificate</h3>
+
+        <label>Certificate Index</label>
+        <input id="certificateIndex" placeholder="Example: 0">
+
+        <label>New Certificate Name</label>
+        <input id="newCertificateName" placeholder="Example: Bachelor of IT - Updated">
+
+        <button onclick="updateCertificateByIndex()">Update Certificate</button>
+        <button class="red" onclick="revokeCertificateByIndex()">Revoke Certificate</button>
+        <button onclick="loadAllCertificates()">Load All Certificates</button>
+      </div>
+
+      <button class="gray" onclick="backToLogin()">Back to Login</button>
+    </div>
+
+    <div id="studentPage" class="page card">
+      <div class="role-box">
+        <h2>Student Dashboard</h2>
+        <p>The student can allow or remove employer access.</p>
+      </div>
+
+      <label>Employer Address</label>
+      <input id="employerAddress" placeholder="Paste Account 2 employer address">
+
+      <button class="green" onclick="grantAccess()">Grant Access</button>
+      <button class="red" onclick="revokeAccess()">Revoke Access</button>
+      <button onclick="loadAllCertificates()">View My Certificates</button>
+      <button class="gray" onclick="backToLogin()">Back to Login</button>
+    </div>
+
+    <div id="employerPage" class="page card">
+      <div class="role-box">
+        <h2>Employer Dashboard</h2>
+        <p>The employer can verify and view certificates only after student access is granted.</p>
+      </div>
+
+      <label>Student Address</label>
+      <input id="verifyStudentAddress" placeholder="Paste Account 1 student address">
+
+
+      <button onclick="viewLatestCertificateDetails()">View Latest Certificate Details</button>
+
+      <label>Certificate Index</label>
+      <input id="employerCertificateIndex" placeholder="Example: 0">
+
+      <button onclick="viewCertificateByIndex()">View Certificate by Index</button>
+      <button onclick="loadAllCertificates()">Load All Certificates</button>
+      <button class="gray" onclick="backToLogin()">Back to Login</button>
+    </div>
+
+    <div class="card">
+      <h2>Result</h2>
+      <div id="result">Result will appear here...</div>
+    </div>
+
+  </div>
+
+  <script>
+
+    const UNIVERSITY_ADDRESS = "";
+    const STUDENT_ADDRESS = "";
+    const EMPLOYER_ADDRESS = "";
+
+    let provider;
+    let signer;
+    let contract;
+    let currentAccount;
+
+    const abi = [
+      {
+        "inputs": [],
+        "name": "getUniversity",
+        "outputs": [
+          { "internalType": "address", "name": "", "type": "address" }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "getStudent",
+        "outputs": [
+          { "internalType": "address", "name": "", "type": "address" }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          { "internalType": "address", "name": "_student", "type": "address" },
+          { "internalType": "string", "name": "_certificateName", "type": "string" }
+        ],
+        "name": "issueCertificate",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          { "internalType": "uint256", "name": "index", "type": "uint256" },
+          { "internalType": "string", "name": "_certificateName", "type": "string" }
+        ],
+        "name": "updateCertificateByIndex",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          { "internalType": "uint256", "name": "index", "type": "uint256" }
+        ],
+        "name": "revokeCertificateByIndex",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "revokeCredential",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          { "internalType": "bool", "name": "_delete", "type": "bool" },
+          { "internalType": "address", "name": "employer", "type": "address" }
+        ],
+        "name": "setEmployer",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          { "internalType": "address", "name": "_student", "type": "address" }
+        ],
+        "name": "verifyStudentCertificate",
+        "outputs": [
+          { "internalType": "bool", "name": "issuedByUniversity", "type": "bool" },
+          { "internalType": "bool", "name": "isValidCertificate", "type": "bool" },
+          { "internalType": "string", "name": "currentCertificateName", "type": "string" }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "viewCredential",
+        "outputs": [
+          { "internalType": "bool", "name": "", "type": "bool" },
+          { "internalType": "string", "name": "", "type": "string" },
+          { "internalType": "address", "name": "", "type": "address" },
+          { "internalType": "address", "name": "", "type": "address" }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          { "internalType": "uint256", "name": "index", "type": "uint256" }
+        ],
+        "name": "viewCertificateByIndex",
+        "outputs": [
+          { "internalType": "uint256", "name": "", "type": "uint256" },
+          { "internalType": "bool", "name": "", "type": "bool" },
+          { "internalType": "string", "name": "", "type": "string" },
+          { "internalType": "address", "name": "", "type": "address" },
+          { "internalType": "address", "name": "", "type": "address" }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "getCertificateCount",
+        "outputs": [
+          { "internalType": "uint256", "name": "", "type": "uint256" }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      }
+    ];
+
+    showPage("loginPage");
+
+    function showPage(pageId) {
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("unknownPage").style.display = "none";
+      document.getElementById("universityPage").style.display = "none";
+      document.getElementById("studentPage").style.display = "none";
+      document.getElementById("employerPage").style.display = "none";
+
+      document.getElementById(pageId).style.display = "block";
+    }
+
+    function showResult(message) {
+      document.getElementById("result").innerText = message;
+    }
+
+    function getErrorMessage(error) {
+      if (error.shortMessage) return error.shortMessage;
+      if (error.reason) return error.reason;
+      if (error.message) return error.message;
+      return String(error);
+    }
+
+    function isAddressConfigured() {
+      if (
+        UNIVERSITY_ADDRESS.includes("PASTE_") ||
+        STUDENT_ADDRESS.includes("PASTE_") ||
+        EMPLOYER_ADDRESS.includes("PASTE_")
+      ) {
+        showResult(
+          "Please set the three demo account addresses inside index.html first.\n\n" +
+          "UNIVERSITY_ADDRESS = Account 0\n" +
+          "STUDENT_ADDRESS = Account 1\n" +
+          "EMPLOYER_ADDRESS = Account 2"
+        );
+        return false;
+      }
+
+      return true;
+    }
+
+    async function connectWallet() {
+      try {
+        if (!isAddressConfigured()) return;
+
+        if (!window.ethereum) {
+          showResult("MetaMask was not found. Please install or enable MetaMask.");
+          return;
+        }
+
+        const contractAddress = document.getElementById("contractAddress").value.trim();
+
+        if (contractAddress === "") {
+          showResult("Please paste the credentialContract address first.");
+          return;
+        }
+
+        provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+
+        currentAccount = await signer.getAddress();
+        contract = new ethers.Contract(contractAddress, abi, signer);
+
+        const isValidContract = await validateCredentialContract(contractAddress);
+
+        if (!isValidContract) {
+          document.getElementById("connectedAccount").innerText = "Not connected";
+          document.getElementById("detectedRole").innerText = "Not detected";
+          return;
+        }
+
+        document.getElementById("connectedAccount").innerText = currentAccount;
+
+        detectRole();
+
+      } catch (error) {
+        showResult("Connection failed:\n" + getErrorMessage(error));
+      }
+    }
+
+    function detectRole() {
+      const current = currentAccount.toLowerCase();
+
+      if (current === UNIVERSITY_ADDRESS.toLowerCase()) {
+        document.getElementById("detectedRole").innerText = "University";
+        showPage("universityPage");
+        document.getElementById("studentAddress").value = STUDENT_ADDRESS;
+
+        showResult(
+          "Login successful.\n\n" +
+          "Detected role: University\n" +
+          "Account: " + currentAccount
+        );
+        return;
+      }
+
+      if (current === STUDENT_ADDRESS.toLowerCase()) {
+        document.getElementById("detectedRole").innerText = "Student";
+        showPage("studentPage");
+        document.getElementById("employerAddress").value = EMPLOYER_ADDRESS;
+
+        showResult(
+          "Login successful.\n\n" +
+          "Detected role: Student\n" +
+          "Account: " + currentAccount
+        );
+        return;
+      }
+
+      if (current === EMPLOYER_ADDRESS.toLowerCase()) {
+        document.getElementById("detectedRole").innerText = "Employer";
+        showPage("employerPage");
+        document.getElementById("verifyStudentAddress").value = STUDENT_ADDRESS;
+
+        showResult(
+          "Login successful.\n\n" +
+          "Detected role: Employer\n" +
+          "Account: " + currentAccount
+        );
+        return;
+      }
+
+      document.getElementById("detectedRole").innerText = "Unknown";
+      showPage("unknownPage");
+
+      showResult(
+        "This account is not one of the three preset accounts.\n\n" +
+        "Current account:\n" + currentAccount + "\n\n" +
+        "Please switch MetaMask to Account 0, Account 1, or Account 2."
+      );
+    }
+
+    async function validateCredentialContract(contractAddress) {
+      if (!ethers.isAddress(contractAddress)) {
+        showResult("Invalid contract address format.");
+        return false;
+      }
+
+      const code = await provider.getCode(contractAddress);
+
+      if (code === "0x") {
+        showResult(
+          "No smart contract was found at this address.\n\n" +
+          "Please paste the deployed credentialContract address from Remix."
+        );
+        return false;
+      }
+
+      try {
+        const contractUniversity = await contract.getUniversity();
+        const contractStudent = await contract.getStudent();
+
+        if (contractUniversity.toLowerCase() !== UNIVERSITY_ADDRESS.toLowerCase()) {
+          showResult(
+            "This contract does not belong to the preset university account.\n\n" +
+            "Expected University:\n" + UNIVERSITY_ADDRESS + "\n\n" +
+            "Contract University:\n" + contractUniversity
+          );
+          return false;
+        }
+
+        if (contractStudent.toLowerCase() !== STUDENT_ADDRESS.toLowerCase()) {
+          showResult(
+            "This contract is not for the preset student account.\n\n" +
+            "Expected Student:\n" + STUDENT_ADDRESS + "\n\n" +
+            "Contract Student:\n" + contractStudent
+          );
+          return false;
+        }
+
+        return true;
+
+      } catch (error) {
+        showResult(
+          "This address is not a valid credentialContract for this front end.\n\n" +
+          "Possible reason:\n" +
+          "- You pasted the wrong contract address\n" +
+          "- You pasted VerificationAndAccess address instead of credentialContract address\n" +
+          "- The contract ABI does not match\n\n" +
+          "Error:\n" + getErrorMessage(error)
+        );
+        return false;
+      }
+    }
+
+    function checkContract() {
+      if (!contract) {
+        showResult("Please connect wallet and contract first.");
+        return false;
+      }
+      return true;
+    }
+
+    async function issueCertificate() {
+      try {
+        if (!checkContract()) return;
+
+        if (currentAccount.toLowerCase() !== UNIVERSITY_ADDRESS.toLowerCase()) {
+          showResult("Only Account 0 / University can issue certificates.");
+          return;
+        }
+
+        const studentAddress = document.getElementById("studentAddress").value.trim();
+        const certificateName = document.getElementById("certificateName").value.trim();
+
+        if (studentAddress === "" || certificateName === "") {
+          showResult("Please enter the student address and certificate name.");
+          return;
+        }
+
+        const tx = await contract.issueCertificate(studentAddress, certificateName);
+
+        showResult(
+          "Issuing certificate...\n\n" +
+          "Student address:\n" + studentAddress + "\n" +
+          "Certificate name:\n" + certificateName + "\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+        await tx.wait();
+
+        showResult(
+          "Certificate issued successfully.\n\n" +
+          "Student: " + studentAddress + "\n" +
+          "Certificate: " + certificateName + "\n\n" +
+          "Use Load All Certificates to view certificate indexes.\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+      } catch (error) {
+        showResult("Issue certificate failed:\n" + getErrorMessage(error));
+      }
+    }
+
+    async function updateCertificateByIndex() {
+      try {
+        if (!checkContract()) return;
+
+        if (currentAccount.toLowerCase() !== UNIVERSITY_ADDRESS.toLowerCase()) {
+          showResult("Only Account 0 / University can update certificates.");
+          return;
+        }
+
+        const index = document.getElementById("certificateIndex").value.trim();
+        const newName = document.getElementById("newCertificateName").value.trim();
+
+        if (index === "" || newName === "") {
+          showResult("Please enter certificate index and new certificate name.");
+          return;
+        }
+
+        const tx = await contract.updateCertificateByIndex(index, newName);
+
+        showResult(
+          "Updating certificate...\n\n" +
+          "Certificate index: " + index + "\n" +
+          "New name: " + newName + "\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+        await tx.wait();
+
+        showResult(
+          "Certificate updated successfully.\n\n" +
+          "Certificate index: " + index + "\n" +
+          "New name: " + newName + "\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+      } catch (error) {
+        showResult("Update certificate failed:\n" + getErrorMessage(error));
+      }
+    }
+
+    async function revokeCertificateByIndex() {
+      try {
+        if (!checkContract()) return;
+
+        if (currentAccount.toLowerCase() !== UNIVERSITY_ADDRESS.toLowerCase()) {
+          showResult("Only Account 0 / University can revoke certificates.");
+          return;
+        }
+
+        const index = document.getElementById("certificateIndex").value.trim();
+
+        if (index === "") {
+          showResult("Please enter the certificate index.");
+          return;
+        }
+
+        const tx = await contract.revokeCertificateByIndex(index);
+
+        showResult(
+          "Revoking certificate...\n\n" +
+          "Certificate index: " + index + "\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+        await tx.wait();
+
+        showResult(
+          "Certificate revoked successfully.\n\n" +
+          "Certificate index: " + index + "\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+      } catch (error) {
+        showResult("Revoke certificate failed:\n" + getErrorMessage(error));
+      }
+    }
+
+    async function grantAccess() {
+      try {
+        if (!checkContract()) return;
+
+        if (currentAccount.toLowerCase() !== STUDENT_ADDRESS.toLowerCase()) {
+          showResult("Only Account 1 / Student can grant access.");
+          return;
+        }
+
+        const employerAddress = document.getElementById("employerAddress").value.trim();
+
+        if (employerAddress === "") {
+          showResult("Please enter the employer address.");
+          return;
+        }
+
+        const tx = await contract.setEmployer(false, employerAddress);
+
+        showResult(
+          "Granting access...\n\n" +
+          "Employer address:\n" + employerAddress + "\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+        await tx.wait();
+
+        showResult(
+          "Access granted successfully.\n\n" +
+          "Student: " + STUDENT_ADDRESS + "\n" +
+          "Employer: " + employerAddress + "\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+      } catch (error) {
+        showResult("Grant access failed:\n" + getErrorMessage(error));
+      }
+    }
+
+    async function revokeAccess() {
+      try {
+        if (!checkContract()) return;
+
+        if (currentAccount.toLowerCase() !== STUDENT_ADDRESS.toLowerCase()) {
+          showResult("Only Account 1 / Student can revoke access.");
+          return;
+        }
+
+        const employerAddress = document.getElementById("employerAddress").value.trim();
+
+        if (employerAddress === "") {
+          showResult("Please enter the employer address.");
+          return;
+        }
+
+        const tx = await contract.setEmployer(true, employerAddress);
+
+        showResult(
+          "Revoking access...\n\n" +
+          "Employer address:\n" + employerAddress + "\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+        await tx.wait();
+
+        showResult(
+          "Access revoked successfully.\n\n" +
+          "Student: " + STUDENT_ADDRESS + "\n" +
+          "Employer: " + employerAddress + "\n\n" +
+          "Transaction hash:\n" + tx.hash
+        );
+
+      } catch (error) {
+        showResult("Revoke access failed:\n" + getErrorMessage(error));
+      }
+    }
+
+    async function verifyStudentCertificate() {
+      try {
+        if (!checkContract()) return;
+
+        if (currentAccount.toLowerCase() !== EMPLOYER_ADDRESS.toLowerCase()) {
+          showResult("Only Account 2 / Employer can use the employer page.");
+          return;
+        }
+
+        const studentAddress = document.getElementById("verifyStudentAddress").value.trim();
+
+        if (studentAddress === "") {
+          showResult("Please enter the student address.");
+          return;
+        }
+
+        const data = await contract.verifyStudentCertificate(studentAddress);
+
+        const issuedByUniversity = data[0];
+        const isValidCertificate = data[1];
+        const certificateName = data[2];
+
+        let message = "";
+        message += "Student Certificate Verification\n";
+        message += "-----------------------------\n";
+        message += "Student address: " + studentAddress + "\n";
+        message += "Issued by university: " + issuedByUniversity + "\n";
+        message += "Has at least one valid certificate: " + isValidCertificate + "\n";
+        message += "Latest certificate name: " + certificateName + "\n\n";
+
+        if (issuedByUniversity === true && isValidCertificate === true) {
+          message += "Result: This student has at least one valid certificate issued by the university.";
+        } else if (issuedByUniversity === true && isValidCertificate === false) {
+          message += "Result: This student has certificates, but none of them is currently valid.";
+        } else {
+          message += "Result: No university-issued certificate was found for this student address.";
+        }
+
+        showResult(message);
+
+      } catch (error) {
+        showResult(
+          "Verification failed:\n" +
+          getErrorMessage(error) +
+          "\n\nPossible reason:\nThe student has not granted Employer access yet."
+        );
+      }
+    }
+
+    async function viewLatestCertificateDetails() {
+      try {
+        if (!checkContract()) return;
+
+        const data = await contract.viewCredential();
+
+        const validity = data[0];
+        const certificateName = data[1];
+        const university = data[2];
+        const student = data[3];
+
+        let message = "";
+        message += "Latest Certificate Details\n";
+        message += "-----------------------------\n";
+        message += "University address: " + university + "\n";
+        message += "Student address: " + student + "\n";
+        message += "Certificate name: " + certificateName + "\n";
+        message += "Certificate valid: " + validity + "\n\n";
+        message += "Note: Employer can only see this if the student has granted access.";
+
+        showResult(message);
+
+      } catch (error) {
+        showResult(
+          "View latest certificate failed:\n" +
+          getErrorMessage(error) +
+          "\n\nPossible reason:\nThe student has not granted Employer access yet."
+        );
+      }
+    }
+
+    async function viewCertificateByIndex() {
+      try {
+        if (!checkContract()) return;
+
+        const index = document.getElementById("employerCertificateIndex").value.trim();
+
+        if (index === "") {
+          showResult("Please enter the certificate index.");
+          return;
+        }
+
+        const data = await contract.viewCertificateByIndex(index);
+
+        const returnedIndex = data[0].toString();
+        const validity = data[1];
+        const certificateName = data[2];
+        const university = data[3];
+        const student = data[4];
+
+        let message = "";
+        message += "Certificate Details by Index\n";
+        message += "-----------------------------\n";
+        message += "Certificate index: " + returnedIndex + "\n";
+        message += "University address: " + university + "\n";
+        message += "Student address: " + student + "\n";
+        message += "Certificate name: " + certificateName + "\n";
+        message += "Certificate valid: " + validity + "\n";
+
+        showResult(message);
+
+      } catch (error) {
+        showResult(
+          "View certificate by index failed:\n" +
+          getErrorMessage(error) +
+          "\n\nPossible reason:\nInvalid index, or the student has not granted access."
+        );
+      }
+    }
+
+    async function loadAllCertificates() {
+      try {
+        if (!checkContract()) return;
+
+        const countBigInt = await contract.getCertificateCount();
+        const count = Number(countBigInt);
+
+        if (count === 0) {
+          showResult("No certificate found.");
+          return;
+        }
+
+        let message = "All Certificates\n";
+        message += "-----------------------------\n";
+        message += "Total certificates: " + count + "\n\n";
+
+        for (let i = 0; i < count; i++) {
+          const data = await contract.viewCertificateByIndex(i);
+          message += "Index: " + data[0].toString() + "\n";
+          message += "Name: " + data[2] + "\n";
+          message += "Valid: " + data[1] + "\n";
+          message += "Student: " + data[4] + "\n";
+          message += "-----------------------------\n";
+        }
+
+        showResult(message);
+
+      } catch (error) {
+        showResult(
+          "Load all certificates failed:\n" +
+          getErrorMessage(error) +
+          "\n\nPossible reason:\nYou do not have permission to view the certificates."
+        );
+      }
+    }
+
+    function backToLogin() {
+      showPage("loginPage");
+      document.getElementById("detectedRole").innerText = "Not detected";
+      showResult("Returned to login page. You can switch MetaMask account and connect again.");
+    }
+
+    if (window.ethereum) {
+      window.ethereum.on("accountsChanged", function () {
+        location.reload();
+      });
+    }
+  </script>
+</body>
+</html>
