@@ -7,24 +7,86 @@
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
 
   <style>
+    :root {
+      --navy: #0b1f3a;
+      --navy-soft: #14345c;
+      --blue-gray: #40546f;
+      --gold: #b08d57;
+      --gold-light: #d9c69f;
+      --paper: #ffffff;
+      --paper-soft: #fbfaf6;
+      --background: #f1f3f6;
+      --border: #d8dee8;
+      --border-dark: #b9c2d0;
+      --text: #172033;
+      --muted: #667085;
+      --success: #2d6a4f;
+      --danger: #9b2226;
+      --neutral: #56616f;
+      --code-bg: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f3f4f6;
-      color: #111827;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        linear-gradient(180deg, rgba(11, 31, 58, 0.04), rgba(11, 31, 58, 0.00) 260px),
+        var(--background);
+      color: var(--text);
+      line-height: 1.5;
     }
 
     header {
-      background: #111827;
+      background:
+        linear-gradient(135deg, var(--navy), var(--navy-soft));
       color: white;
-      padding: 24px;
+      padding: 34px 24px 30px;
       text-align: center;
+      border-bottom: 5px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(11, 31, 58, 0.25);
+    }
+
+    .header-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .institution-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(217, 198, 159, 0.65);
+      color: var(--gold-light);
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    header h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    header p {
+      margin: 10px auto 0;
+      max-width: 820px;
+      color: #e5e9f0;
+      font-size: 15px;
     }
 
     .container {
       width: 92%;
-      max-width: 1000px;
-      margin: 24px auto;
+      max-width: 1040px;
+      margin: 30px auto 42px;
     }
 
     .page {
@@ -32,119 +94,190 @@
     }
 
     .card {
-      background: white;
-      padding: 24px;
-      border-radius: 14px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      background: var(--paper);
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(21, 37, 64, 0.08);
     }
 
     h2, h3 {
       margin-top: 0;
+      color: var(--navy);
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.01em;
+    }
+
+    h2 {
+      font-size: 25px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 19px;
+      margin-bottom: 12px;
     }
 
     label {
       display: block;
-      margin-top: 14px;
-      font-weight: bold;
+      margin-top: 15px;
+      font-weight: 700;
+      color: var(--blue-gray);
+      font-size: 14px;
     }
 
     input {
       width: 100%;
-      padding: 11px;
+      padding: 11px 12px;
       margin-top: 6px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      box-sizing: border-box;
+      border: 1px solid var(--border-dark);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.18);
     }
 
     button {
       margin-top: 16px;
       margin-right: 8px;
       padding: 11px 16px;
-      border: none;
-      border-radius: 8px;
-      background: #2563eb;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: var(--navy-soft);
       color: white;
       cursor: pointer;
       font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 2px 6px rgba(11, 31, 58, 0.16);
     }
 
     button:hover {
-      background: #1d4ed8;
+      background: var(--navy);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
     }
 
     .green {
-      background: #16a34a;
+      background: var(--success);
     }
 
     .green:hover {
-      background: #15803d;
+      background: #245940;
     }
 
     .red {
-      background: #dc2626;
+      background: var(--danger);
     }
 
     .red:hover {
-      background: #b91c1c;
+      background: #7f1d1d;
     }
-
+// Result
     .gray {
-      background: #4b5563;
+      background: var(--neutral);
     }
 
     .gray:hover {
-      background: #374151;
+      background: #444d59;
     }
 
     .role-box {
-      background: #eff6ff;
-      border-left: 5px solid #2563eb;
-      padding: 14px;
-      border-radius: 8px;
-      margin-bottom: 18px;
+      background: #f5f7fb;
+      border-left: 5px solid var(--gold);
+      padding: 16px 18px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .role-box h2 {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 6px;
+    }
+
+    .role-box p {
+      margin: 0;
+      color: var(--muted);
     }
 
     .warning {
-      background: #fff7ed;
-      border-left: 5px solid #f97316;
-      padding: 14px;
-      border-radius: 8px;
+      background: #fff8ed;
+      border-left: 5px solid #c17c22;
+      padding: 16px 18px;
+      border-radius: 6px;
       margin-bottom: 18px;
-      color: #7c2d12;
+      color: #6f3b00;
+      border-top: 1px solid #f0d9b5;
+      border-right: 1px solid #f0d9b5;
+      border-bottom: 1px solid #f0d9b5;
     }
 
     .sub-card {
-      border: 1px solid #e5e7eb;
-      padding: 16px;
-      border-radius: 12px;
-      margin-top: 16px;
-      background: #fafafa;
+      border: 1px solid var(--border);
+      padding: 20px;
+      border-radius: 6px;
+      margin-top: 18px;
+      background: var(--paper-soft);
+      position: relative;
+    }
+
+    .sub-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), rgba(176, 141, 87, 0.08));
+      border-radius: 6px 6px 0 0;
     }
 
     .small {
       font-size: 14px;
-      color: #6b7280;
+      color: var(--muted);
     }
 
     #result {
-      background: #111827;
+      background: var(--code-bg);
       color: #e5e7eb;
-      padding: 16px;
-      border-radius: 10px;
-      min-height: 130px;
+      padding: 18px;
+      border-radius: 6px;
+      min-height: 140px;
       white-space: pre-wrap;
-      font-family: Consolas, monospace;
+      font-family: Consolas, "Courier New", monospace;
       overflow-x: auto;
+      border-left: 5px solid var(--gold);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
     }
+
   </style>
 </head>
 
 <body>
   <header>
-    <h1>Education Certificate Verification System</h1>
-    <p>University issuing, student permission control, and employer verification</p>
+    <div class="header-inner">
+      <div class="institution-tag">Blockchain Academic Credential Registry</div>
+      <h1>Education Certificate Verification System</h1>
+      <p>University credential issuing, student access governance, employer verification, and on-chain verification records.</p>
+    </div>
   </header>
 
   <div class="container">
@@ -240,7 +373,7 @@
       <label>Student Address</label>
       <input id="verifyStudentAddress" placeholder="Paste Account 1 student address">
 
-
+      <button onclick="verifyStudentCertificate()">Verify Student Certificate</button>
       <button onclick="viewLatestCertificateDetails()">View Latest Certificate Details</button>
 
       <label>Certificate Index</label>
@@ -252,7 +385,7 @@
     </div>
 
     <div class="card">
-      <h2>Result</h2>
+      <h2>Board</h2>
       <div id="result">Result will appear here...</div>
     </div>
 

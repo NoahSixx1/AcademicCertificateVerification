@@ -18,17 +18,17 @@ contract credentialContract {
     }
     verificationData[] private verificationRecord;
 
-    // changed: one student can now have multiple certificates
+    // one student can now have multiple certificates
     struct Certificate {
         string certificateName;
         bool validity;
         bool exists;
     }
 
-    // added: stores multiple certificates for the same student
+    // stores multiple certificates for the same student
     Certificate[] private certificates;
 
-    // changed: added certificateIndex so Remix logs show which certificate was affected
+    //added certificateIndex so Remix logs show which certificate was affected
     event CertificateIssued(
         uint256 indexed certificateIndex,
         address indexed university,
@@ -36,14 +36,14 @@ contract credentialContract {
         string certificateName
     );
 
-    // changed: added certificateIndex
+    //added certificateIndex
     event CertificateRevoked(
         uint256 indexed certificateIndex,
         address indexed university,
         address indexed student
     );
 
-    // changed: added certificateIndex
+    //added certificateIndex
     event CertificateUpdated(
         uint256 indexed certificateIndex,
         address indexed university,
@@ -68,7 +68,7 @@ contract credentialContract {
         _;
     }
 
-    // changed: clearer name than isValid because this checks access permission, not certificate status
+    //clearer name than isValid because this checks access permission, not certificate status
     modifier canView {
         require(
             msg.sender == university ||
@@ -79,17 +79,17 @@ contract credentialContract {
         _;
     }
 
-    // added: useful for checking the university address in Remix
+    // useful for checking the university address in Remix
     function getUniversity() public view returns (address) {
         return university;
     }
 
-    // added: useful for checking the student address in Remix
+    //useful for checking the student address in Remix
     function getStudent() public view returns (address) {
         return student;
     }
 
-    // changed: instead of replacing the old certificate, this now adds a new certificate
+    //  adds a certificate
     function issueCertificate(
         address _student,
         string memory _certificateName
@@ -104,7 +104,7 @@ contract credentialContract {
         emit CertificateIssued(newIndex, university, student, _certificateName);
     }
 
-    // added: number of certificates stored for this student
+    //number of certificates stored for this student
     function getCertificateCount() public view returns (uint256) {
         return certificates.length;
     }
@@ -132,7 +132,7 @@ contract credentialContract {
         emit CertificateUpdated(latestIndex, university, _certificateName);
     }
 
-    // added: revoke one certificate by index
+    // revoke one certificate by index
     function revokeCertificateByIndex(uint256 index) public isUniversity {
         require(index < certificates.length, "Invalid certificate index");
         require(certificates[index].exists == true, "Certificate does not exist");
@@ -142,7 +142,7 @@ contract credentialContract {
         emit CertificateRevoked(index, university, student);
     }
 
-    // changed: kept old function name, but it now revokes the latest certificate
+    //kept old function name, but it now revokes the latest certificate
     function revokeCredential() public isUniversity {
         require(certificates.length > 0, "No certificate found");
 
@@ -159,18 +159,18 @@ contract credentialContract {
             employers[employer] = false;
             emit AccessRevoked(msg.sender, employer);
         } else {
-            // changed: use = assignment, not == comparison
+            //use = assignment, not == comparison
             employers[employer] = true;
             emit AccessGranted(msg.sender, employer);
         }
     }
 
-    // added: check if an employer currently has access
+    //check if an employer currently has access
     function hasEmployerAccess(address employer) public view returns (bool) {
         return employers[employer];
     }
 
-    // changed: requires access permission and checks all certificates
+    //requires access permission and checks all certificates
     function verifyStudentCertificate(address _student)
         public
         view
@@ -202,7 +202,7 @@ contract credentialContract {
         );
     }
 
-    // changed: view the latest certificate, kept for compatibility
+    //view the latest certificate, kept for compatibility
     function viewCredential()
         public
         view
@@ -226,7 +226,7 @@ contract credentialContract {
         );
     }
 
-    // added: view a specific certificate by index
+    //view a specific certificate by index
     function viewCertificateByIndex(uint256 index)
         public
         view
@@ -257,12 +257,12 @@ contract credentialContract {
         verificationRecord.push(verificationData(block.timestamp, msg.sender, valid));
     }
 
-    // added: read verification record count
+    //read verification record count
     function getVerificationRecordCount() public view returns (uint256) {
         return verificationRecord.length;
     }
 
-    // added: read verification record by index
+    //read verification record by index
     function getVerificationRecord(uint256 index)
         public
         view
